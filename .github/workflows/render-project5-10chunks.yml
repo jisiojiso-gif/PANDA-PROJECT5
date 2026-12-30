@@ -11,10 +11,6 @@ on:
         description: 'H.264 CRF quality (18=high, 20=balanced, 22=fast)'
         required: true
         default: '20'
-  push:
-    branches:
-      - main
-      - master
 
 jobs:
   plan:
@@ -121,6 +117,8 @@ jobs:
 
       - name: Verify all 10 chunks and concatenate losslessly
         run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
           ls -lh chunks/
           mkdir -p out
           : > concat_list.txt
