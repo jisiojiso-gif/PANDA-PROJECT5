@@ -1,0 +1,160 @@
+name: Render Project 5 (10 Parallel Steps -> Google Drive)
+
+on:
+  workflow_dispatch:
+    inputs:
+      drive_folder:
+        description: 'Google Drive destination folder (under gdrive:)'
+        required: true
+        default: 'PandaPop_Videos'
+      crf:
+        description: 'H.264 CRF quality (18=high, 20=balanced, 22=fast)'
+        required: true
+        default: '20'
+  push:
+    branches:
+      - main
+      - master
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      total_frames: ${{ steps.calc.outputs.total_frames }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Remotion Chromium browser
+        run: npx remotion browser ensure
+
+      - name: Resolve exact Project5-FullEpisode-2027 frame count
+        id: calc
+        run: |
+          TOTAL=$(npx remotion compositions src/index.ts --log=error | grep "Project5-FullEpisode-2027" | awk '{print $(NF-2)}' || true)
+          if ! [[ "$TOTAL" =~ ^[0-9]+$ ]]; then
+            TOTAL=$(node -e "
+              const { bundle } = require('@remotion/bundler');
+              const { selectComposition } = require('@remotion/renderer');
+              (async () => {
+                const serveUrl = await bundle({ entryPoint: require.resolve('./src/index.ts') });
+                const comp = await selectComposition({ serveUrl, id: 'Project5-FullEpisode-2027' });
+                console.log(comp.durationInFrames);
+              })();
+            ")
+          fi
+          echo "Detected total_frames=$TOTAL"
+          echo "total_frames=$TOTAL" >> $GITHUB_OUTPUT
+
+  render-chunk:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Remotion Chromium browser
+        run: npx remotion browser ensure
+
+      - name: Render Step ${{ matrix.chunk }}/10
+        env:
+          TOTAL_FRAMES: ${{ needs.plan.outputs.total_frames }}
+          CHUNK_IDX: ${{ matrix.chunk }}
+          CRF_VAL: ${{ github.event.inputs.crf || '20' }}
+        run: |
+          mkdir -p out
+          CHUNK_PAD=$(printf "%02d" "$CHUNK_IDX")
+          START=$(( (CHUNK_IDX - 1) * TOTAL_FRAMES / 10 ))
+          END=$(( CHUNK_IDX * TOTAL_FRAMES / 10 - 1 ))
+          if [ "$CHUNK_IDX" -eq 10 ]; then
+            END=$(( TOTAL_FRAMES - 1 ))
+          fi
+          echo "=== Step ${CHUNK_IDX}/10: Rendering frames ${START}-${END} of ${TOTAL_FRAMES} ==="
+          npx remotion render src/index.ts Project5-FullEpisode-2027 "out/chunk_${CHUNK_PAD}.mp4" \
+            --frames="${START}-${END}" \
+            --codec=h264 \
+            --pixel-format=yuv420p \
+            --crf="${CRF_VAL}" \
+            --concurrency=4
+
+      - name: Upload chunk artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: p5-chunk-${{ matrix.chunk }}
+          path: out/chunk_*.mp4
+          retention-days: 3
+
+  merge-and-upload:
+    needs: render-chunk
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Download all 10 rendered chunks
+        uses: actions/download-artifact@v4
+        with:
+          pattern: p5-chunk-*
+          path: chunks
+          merge-multiple: true
+
+      - name: Verify all 10 chunks and concatenate losslessly
+        run: |
+          ls -lh chunks/
+          mkdir -p out
+          : > concat_list.txt
+          for i in $(seq -w 1 10); do
+            f="chunks/chunk_${i}.mp4"
+            if [ ! -s "$f" ]; then
+              echo "ERROR: Missing chunk $f"
+              exit 1
+            fi
+            echo "file '$PWD/$f'" >> concat_list.txt
+          done
+          cat concat_list.txt
+          ffmpeg -y -f concat -safe 0 -i concat_list.txt -c copy -movflags +faststart out/Project5_OddEmoji_2027_FullEpisode.mp4
+          ls -lh out/Project5_OddEmoji_2027_FullEpisode.mp4
+
+      - name: Upload Final MP4 to Google Drive (rclone)
+        env:
+          RCLONE_CONFIG_TEXT: ${{ secrets.RCLONE_CONFIG }}
+          DRIVE_FOLDER: ${{ github.event.inputs.drive_folder || 'PandaPop_Videos' }}
+        run: |
+          if [ -z "$RCLONE_CONFIG_TEXT" ]; then
+            echo "ERROR: RCLONE_CONFIG secret is not set in repository secrets!"
+            exit 1
+          fi
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq rclone
+          mkdir -p ~/.config/rclone
+          printf '%s\n' "$RCLONE_CONFIG_TEXT" > ~/.config/rclone/rclone.conf
+          rclone copy out/Project5_OddEmoji_2027_FullEpisode.mp4 "gdrive:${DRIVE_FOLDER}" -P --stats=10s
+          echo "DONE! Uploaded to gdrive:${DRIVE_FOLDER}/Project5_OddEmoji_2027_FullEpisode.mp4"
+
+      - name: Upload Final MP4 Artifact (7-day backup)
+        uses: actions/upload-artifact@v4
+        with:
+          name: Project5_OddEmoji_2027_FullEpisode
+          path: out/Project5_OddEmoji_2027_FullEpisode.mp4
+          retention-days: 7
