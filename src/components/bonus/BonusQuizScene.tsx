@@ -4,6 +4,7 @@ import {
   EPISODE_1_2_3_USED_BGM_IDS,
   EPISODE_1_AND_2_USED_BGM_IDS,
   EPISODE_1_USED_BGM_IDS,
+  PROJECT5_FRESH_BGM_IDS,
   PROJECT6_NEW_BGM_IDS,
 } from '../../audio/bgmRotation';
 import { BonusQuizItem } from '../../types';
@@ -81,7 +82,11 @@ export const BonusQuizScene: React.FC<BonusQuizSceneProps> = ({
               : undefined
           }
           includeOnlyTrackIds={
-            quiz.voiceCuePrefix === 'EP6_Q' ? PROJECT6_NEW_BGM_IDS : undefined
+            quiz.voiceCuePrefix === 'EP6_Q'
+              ? PROJECT6_NEW_BGM_IDS
+              : quiz.voiceCuePrefix === 'P5_Q'
+              ? PROJECT5_FRESH_BGM_IDS
+              : undefined
           }
           episodeVoicePrefix={
             quiz.voiceCuePrefix === 'EP2_Q'
@@ -92,6 +97,8 @@ export const BonusQuizScene: React.FC<BonusQuizSceneProps> = ({
               ? 'GTW1_'
               : quiz.voiceCuePrefix === 'EP6_Q'
               ? 'EP6_'
+              : quiz.voiceCuePrefix === 'P5_Q'
+              ? 'P5_'
               : ''
           }
         />

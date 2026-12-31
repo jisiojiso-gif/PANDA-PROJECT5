@@ -3102,7 +3102,7 @@ const Scene4SavedSubscribeVideo: React.FC<{
 
 export const GTW_INTRO_FRAMES = 1260; // 21.00s (sped-up intro/CTA + full 4-quiz preview montage)
 export const P6_INTRO_FRAMES = 1200; // 20.00s exact @ 60fps (within 20s target for Project 6)
-export const P5_INTRO_FRAMES = 1320; // 22.00s exact @ 60fps (fits P5_INTRO_01..03 cleanly, NO subscribe video!)
+export const P5_INTRO_FRAMES = 1472; // 24.53s exact @ 60fps (fits P5_INTRO_01..03 cleanly, NO subscribe video!)
 
 /* -------------------------------------------------------------------------- */
 /* Complete PandaPop Intro Composition                                        */
@@ -3127,11 +3127,11 @@ export const PandaPopIntro: React.FC<PandaPopIntroProps> = ({
   const isOddEmoji2027 = theme === 'odd_emoji_2027';
 
   if (isOddEmoji2027) {
-    // 22.00s (1,320 frames): Energetic Intro Clip + 4-Card 2027 Montage + Rules Board (ZERO Subscribe video!)
-    const s1Dur = 504; // 8.40s — fits P5_INTRO_01 (8.18s / 493f)
-    const s2Dur = 408; // 6.80s — fits P5_INTRO_02 (6.58s / 397f)
-    const s3From = s1Dur + s2Dur; // 912
-    const s3Dur = P5_INTRO_FRAMES - s3From; // 408 (6.80s — fits P5_INTRO_03 6.67s / 403f)
+    // 24.53s (1,472 frames): Energetic Intro Clip + 4-Card 2027 Montage + Rules Board (ZERO Subscribe video!)
+    const s1Dur = 572; // 9.53s — fits P5_INTRO_01 (9.28s / 559f)
+    const s2Dur = 408; // 6.80s — fits P5_INTRO_02 (6.35s / 384f)
+    const s3From = s1Dur + s2Dur; // 980
+    const s3Dur = P5_INTRO_FRAMES - s3From; // 492 (8.20s — fits P5_INTRO_03 7.92s / 478f)
     const wipe1 =
       frame >= s3From - 16 && frame <= s3From + 16
         ? (frame - (s3From - 16)) / 32
@@ -3148,7 +3148,7 @@ export const PandaPopIntro: React.FC<PandaPopIntroProps> = ({
         )}
         <Sequence from={0} durationInFrames={s1Dur}>
           <Scene1SavedIntroVideo
-            playbackRate={1.19}
+            playbackRate={1.05}
             fadeStart={s1Dur - 14}
             totalFrames={s1Dur}
           />

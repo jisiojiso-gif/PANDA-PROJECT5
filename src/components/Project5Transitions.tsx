@@ -18,8 +18,8 @@ import { BrandBackground, WatermarkTextureLayer } from './BrandBackground';
 export const P5_FONT = "'Fredoka', 'Baloo 2', 'Arial Rounded MT Bold', sans-serif";
 export const P5_CTA_FRAMES = 240; // Default fallback 4.00s @ 60fps
 export function getP5CtaFrames(type: Project5CtaType): number {
-  if (type === 'subscribe') return 540; // 9.00s — fits P5_CTA_SUB (8.67s) with zero cutoff
-  if (type === 'like') return 348; // 5.80s — fits P5_CTA_LIKE (5.42s) with zero cutoff
+  if (type === 'subscribe') return 640; // 10.67s — fits P5_CTA_SUB (10.18s / 613f) with zero cutoff
+  if (type === 'like') return 405; // 6.75s — fits P5_CTA_LIKE (6.31s / 381f) with zero cutoff
   return P5_CTA_FRAMES;
 }
 

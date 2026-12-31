@@ -12,20 +12,20 @@ import {
 
 /**
  * Calibrated BGM gain targets (applied against -15.5 dBFS RMS normalized music tracks):
- * - INTRO_BED_VOLUME (0.28 -> -26.6 dBFS RMS): Energetic signature intro music bed between speech lines
- * - MAIN_BED_VOLUME  (0.22 -> -28.6 dBFS RMS): Clean low-to-moderate quiz thinking bed
- * - URGENT_BED_VOLUME(0.18 -> -30.4 dBFS RMS): Subtle focus dip during final 3s rapid clock ticks
- * - SFX_DUCK_VOLUME  (0.088 -> -36.6 dBFS RMS): -8.0 dB duck whenever pop-up / UI / transition / reveal SFX fire
- * - VOICE_DUCK_VOLUME(0.068 -> -38.8 dBFS RMS): -10.2 to -12.3 dB duck so speech sits +16..19 dB dominant
+ * - INTRO_BED_VOLUME  (0.38 -> -23.9 dBFS RMS): Energetic signature intro music bed between speech lines
+ * - MAIN_BED_VOLUME   (0.21 -> -29.1 dBFS RMS): Lively, clearly audible quiz thinking bed
+ * - URGENT_BED_VOLUME (0.145 -> -32.3 dBFS RMS): Subtle focus dip during final 3s rapid clock ticks
+ * - SFX_DUCK_VOLUME   (0.09 -> -36.4 dBFS RMS): Smooth duck whenever pop-up / UI / transition / reveal SFX fire
+ * - VOICE_DUCK_VOLUME (0.072 -> -38.4 dBFS RMS): Deep duck so speech (-15.5 LUFS) sits +22 dB dominant & crystal clear
  */
 export const AUDIO_MIX_LEVELS = {
   introBedVolume: 0.38,
   introSfxDuckVolume: 0.18,
   introVoiceDuckVolume: 0.135,
-  mainBedVolume: 0.115,
-  urgentTickBedVolume: 0.078,
-  sfxDuckVolume: 0.055,
-  voiceDuckVolume: 0.038,
+  mainBedVolume: 0.21,
+  urgentTickBedVolume: 0.145,
+  sfxDuckVolume: 0.09,
+  voiceDuckVolume: 0.072,
   lookAheadFrames: 10, // 0.17s pre-duck before voice/SFX transient
   tailHoldFrames: 8, // 0.13s hold after event finishes before release begins
   bridgeGapFrames: 28, // 0.47s anti-pumping bridge across closely spaced events
@@ -92,8 +92,8 @@ export function collectIntroDuckingIntervals(
   const introVoiceCues: Array<{ id: string; from: number }> = isP5Intro
     ? [
         { id: 'INTRO_01', from: 4 },
-        { id: 'INTRO_02', from: 508 },
-        { id: 'INTRO_03', from: 914 },
+        { id: 'INTRO_02', from: 576 },
+        { id: 'INTRO_03', from: 982 },
       ]
     : isP4Intro
     ? [
@@ -141,8 +141,8 @@ export function collectIntroDuckingIntervals(
   }
 
   // 2. Scene 2: 4-Card Gameplay Montage Whoosh Pop-ups
-  const s2Start = isP6Intro ? 264 : isGtwIntro ? 330 : 600;
-  const s2Step = isP6Intro ? 94 : isGtwIntro ? 75 : 82;
+  const s2Start = isP5Intro ? 572 : isP6Intro ? 264 : isGtwIntro ? 330 : 600;
+  const s2Step = isP5Intro ? 102 : isP6Intro ? 94 : isGtwIntro ? 75 : 82;
   for (const idx of [0, 1, 2, 3]) {
     pushInterval(
       list,
@@ -156,7 +156,7 @@ export function collectIntroDuckingIntervals(
   }
 
   // 3. Scene 3: Rules Board 3-Row Pop-ups
-  const s3Start = isP6Intro ? 640 : isGtwIntro ? 630 : 930;
+  const s3Start = isP5Intro ? 980 : isP6Intro ? 640 : isGtwIntro ? 630 : 930;
   pushInterval(
     list,
     totalFrames,
@@ -185,7 +185,8 @@ export function collectIntroDuckingIntervals(
     'rules_row3_pop'
   );
 
-  // 4. Scene 4: Space UFO Subscribe Button, Click, Golden Bell & Blast-Off SFX
+  // 4. Scene 4: Space UFO Subscribe Button, Click, Golden Bell & Blast-Off SFX (omitted in subscribe-free P5 intro)
+  if (isP5Intro) return;
   const s4Start = isP6Intro ? 920 : isGtwIntro ? 930 : 1320;
   pushInterval(
     list,

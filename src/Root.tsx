@@ -154,7 +154,7 @@ const P5_CTA_MAP = {
   easy: 'subscribe',
   medium: 'like',
 } as const;
-const P5_OUTRO_FRAMES = 1230; // 20.50s extended YouTube End Screen Outro @ 60fps (fits P5_OUTRO_01 19.37s)
+const P5_OUTRO_FRAMES = 1440; // 24.00s extended YouTube End Screen Outro @ 60fps (fits P5_OUTRO_01 23.06s)
 
 const P5_FULL_EPISODE_DURATION = calculateEpisodeFrames(
   PROJECT5_QUIZZES_70,

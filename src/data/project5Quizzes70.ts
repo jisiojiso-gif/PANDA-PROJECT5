@@ -589,6 +589,7 @@ function buildProject5Quizzes70(): AnyQuizItem[] {
   for (let id = 1; id <= 70; id++) {
     const diff = difficultyForId(id);
     const padId = String(id).padStart(2, '0');
+    const startCue = getVoiceCue(`P5_Q${padId}_START`);
     const revCue = getVoiceCue(`P5_Q${padId}_REV`);
     const safeRevealFrames = Math.max(
       P5_REVEAL_FRAMES,
@@ -596,7 +597,16 @@ function buildProject5Quizzes70(): AnyQuizItem[] {
     );
     if (BONUS_FACTORIES[id]) {
       const bq = BONUS_FACTORIES[id](diff);
-      out.push({ ...bq, revealFrames: Math.max(bq.revealFrames ?? P5_REVEAL_FRAMES, safeRevealFrames) });
+      const revealFrames = Math.max(bq.revealFrames ?? P5_REVEAL_FRAMES, safeRevealFrames);
+      if (bq.bonusType === 'memory_check' && startCue) {
+        out.push({
+          ...bq,
+          preTimerFrames: Math.max(bq.preTimerFrames ?? P5_PRE_TIMER_FRAMES, startCue.durationFrames + 22),
+          revealFrames,
+        });
+      } else {
+        out.push({ ...bq, revealFrames });
+      }
     } else {
       const next = stdQueues[diff].shift();
       if (!next) {

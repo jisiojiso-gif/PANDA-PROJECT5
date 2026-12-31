@@ -94,7 +94,7 @@ export const PandaPopOutro: React.FC<PandaPopOutroProps> = ({
   const isP6End = outroVariant === 'project6_endscreen';
   const total =
     isEndScreen && totalQuestions === 70
-      ? 1230
+      ? 1440
       : isEndScreen
       ? GTW_OUTRO_FRAMES
       : TIMINGS.outroFrames;
